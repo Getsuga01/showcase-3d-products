@@ -1,26 +1,77 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
+import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+
+interface GroupProps extends React.HTMLAttributes<THREE.Group> {
+  dispose?: null;
+}
+
+const Group = React.forwardRef<THREE.Group, GroupProps>((props, ref) =>
+  React.createElement('group', { ref, ...props })
+);
+
+interface PrimitiveProps extends React.HTMLAttributes<THREE.Object3D> {
+  object: THREE.Object3D | null | undefined;
+}
+
+const Primitive = React.forwardRef<THREE.Object3D, PrimitiveProps>((props, ref) =>
+  React.createElement('primitive', { ref, ...props })
+);
 import {
   Html,
   OrbitControls,
   Environment,
   PresentationControls,
   Center,
-  AutoRotate,
-  Loaders,
   Stage,
   ContactShadows,
   Effects,
   MeshReflectorMaterial,
+  useGLTF,
 } from "@react-three/drei";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cn } from "@/lib/utils";
 import { Loader2, RotateCcw, Expand, Minimize, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { DirectionalLight, AmbientLight } from "three";
+// Light wrapper components
+interface DirectionalLightProps extends React.HTMLAttributes<THREE.DirectionalLight> {
+  position?: [number, number, number];
+  intensity?: number;
+  castShadow?: boolean;
+  "shadow-mapSize"?: number;
+}
+
+const DirectionalLight = React.forwardRef<THREE.DirectionalLight, DirectionalLightProps>((props, ref) => {
+  const { position, intensity, castShadow, "shadow-mapSize": shadowMapSize, ...rest } = props;
+  return React.createElement('directionalLight', { ref, position, intensity, castShadow, "shadow-mapSize": shadowMapSize, ...rest });
+});
+
+interface AmbientLightProps extends React.HTMLAttributes<THREE.AmbientLight> {
+  intensity?: number;
+}
+
+const AmbientLight = React.forwardRef<THREE.AmbientLight, AmbientLightProps>((props, ref) => {
+  const { intensity, ...rest } = props;
+  return React.createElement('ambientLight', { ref, intensity, ...rest });
+});
+
+interface AutoRotateProps {
+  speed?: number;
+}
+
+const AutoRotate = ({ speed = 0.5 }: AutoRotateProps) => {
+  const { camera } = useThree();
+  useFrame(() => {
+    camera.position.x = Math.cos(performance.now() * speed * 0.001) * 3;
+    camera.position.z = Math.sin(performance.now() * speed * 0.001) * 3;
+    camera.lookAt(0, 0.3, 0);
+  });
+  return null;
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,30 +89,24 @@ interface ProductViewer3DProps {
 }
 
 const ModelWrapper = React.forwardRef<
-  React.RefObject<React.RefObject<THREE.Group>>,
+  THREE.Group | null,
   { modelUrl: string; posterUrl?: string; onLoad: () => void; colors: ProductViewer3DProps["colors"]; initialColor: number }
->(({ modelUrl, posterUrl, onLoad, colors, initialColor }, ref) => {
-  const groupRef = React.useRef<THREE.Group>(null);
+>(({ modelUrl, posterUrl, onLoad, colors, initialColor }, forwardedRef) => {
+  const ref = React.useRef<THREE.Group | null>(null);
   const [activeColor, setActiveColor] = React.useState(initialColor);
-  const { nodes, materials } = Loaders.useGLTF(modelUrl);
+  const { nodes, materials } = useGLTF(modelUrl);
 
-  React.useImperativeHandle(ref, () => groupRef.current, []);
-
-  useFrame(() => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += 0.0005;
-    }
-  });
+  React.useImperativeHandle<THREE.Group | null, THREE.Group | null>(forwardedRef, () => ref.current, []);
 
   React.useEffect(() => {
     onLoad();
   }, [onLoad]);
 
   React.useEffect(() => {
-    if (!groupRef.current || !materials) return;
+    if (!ref.current || !materials) return;
 
-    groupRef.current.traverse((child) => {
-      if (child.isMesh) {
+    ref.current.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
         const material = child.material as THREE.MeshStandardMaterial;
         if (material) {
           material.color.set(colors[activeColor].hex);
@@ -71,10 +116,16 @@ const ModelWrapper = React.forwardRef<
     });
   }, [activeColor, colors, materials]);
 
+  useFrame(() => {
+    if (ref.current) {
+      ref.current.rotation.y += 0.0005;
+    }
+  });
+
   return (
-    <group ref={groupRef} dispose={null}>
-      <primitive object={nodes?.Scene || nodes?.Model || nodes?.default} />
-    </group>
+    <Group ref={ref} dispose={null}>
+      <Primitive object={nodes?.Scene || nodes?.Model || nodes?.default} />
+    </Group>
   );
 });
 
@@ -98,7 +149,7 @@ export function ProductViewer3D({
   const [loaded, setLoaded] = React.useState(false);
   const [activeColor, setActiveColor] = React.useState(initialColor);
   const [viewMode, setViewMode] = React.useState<"orbit" | "presentation">("orbit");
-  const modelRef = React.useRef<React.RefObject<THREE.Group>>(null);
+  const modelRef = React.useRef<THREE.Group | null>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   const formatPrice = (p: number) =>
@@ -114,8 +165,8 @@ export function ProductViewer3D({
         end: "bottom top",
         scrub: 1,
         onUpdate: (self) => {
-          if (modelRef.current?.current) {
-            gsap.to(modelRef.current.current.rotation, {
+          if (modelRef.current) {
+            gsap.to(modelRef.current.rotation, {
               y: self.progress * Math.PI * 2,
               duration: 0.5,
               ease: "power2.out",
@@ -155,7 +206,7 @@ export function ProductViewer3D({
 
       <Canvas
         camera={{ position: [0, 0.5, 3], fov: 45 }}
-        gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
+        gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2 }}
         shadows={true}
         onCreated={({ gl }) => {
           gl.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -177,8 +228,6 @@ export function ProductViewer3D({
         <Environment
           preset="studio"
           background={false}
-          toneMapping="aces-filmic"
-          toneMappingExposure={1.2}
         />
 
         <DirectionalLight position={[5, 10, 7]} intensity={2} castShadow shadow-mapSize={2048} />

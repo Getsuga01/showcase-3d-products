@@ -3,7 +3,7 @@
 import * as React from "react";
 import { motion } from "framer-motion";
 import {
-  Cube,
+  Box,
   Zap,
   MousePointer,
   Layers,
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 const features = [
   {
-    icon: Cube,
+    icon: Box,
     title: "Real-time 3D Rendering",
     description: "WebGL-powered product visualization with PBR materials, dynamic lighting, and shadows at 60fps.",
     highlight: "Three.js + R3F",

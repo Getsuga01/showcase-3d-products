@@ -13,6 +13,7 @@ model User {
   name          String?
   image         String?
   emailVerified DateTime?
+  password      String?
   role          Role      @default(USER)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -23,6 +24,7 @@ model User {
   views         ProductView[]
   cartItems     CartItem[]
   orders        Order[]
+  reviews       Review[]
 }
 
 enum Role {
@@ -137,16 +139,18 @@ model ProductImage {
 }
 
 model ProductVariant {
-  id         String   @id @default(cuid())
+  id         String      @id @default(cuid())
   name       String
-  sku        String   @unique
-  price      Decimal  @db.Decimal(10, 2)
-  stock      Int      @default(0)
+  sku        String      @unique
+  price      Decimal     @db.Decimal(10, 2)
+  stock      Int         @default(0)
   attributes Json
   productId  String
-  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
 
   @@index([productId])
 }

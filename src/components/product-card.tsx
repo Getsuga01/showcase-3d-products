@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Cube, Eye, Heart, ShoppingBag } from "lucide-react";
+import { Box, Eye, Heart, ShoppingBag } from "lucide-react";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn, formatPrice } from "@/lib/utils";
@@ -27,7 +27,7 @@ export function ProductCard({ product, onView3D }: ProductCardProps) {
           className="absolute inset-0 bg-gradient-to-br from-primary/10 to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
         />
         <div className="absolute inset-0 flex items-center justify-center">
-          <Cube className="h-16 w-16 text-muted-foreground/30" />
+          <Box className="h-16 w-16 text-muted-foreground/30" />
         </div>
         <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
           <motion.button
@@ -90,7 +90,7 @@ export function ProductCard({ product, onView3D }: ProductCardProps) {
 
       <CardFooter className="pt-0 border-t border-border/50">
         <Button className="w-full" onClick={onView3D} variant="default">
-          <Cube className="h-4 w-4" />
+          <Box className="h-4 w-4" />
           View in 3D
         </Button>
       </CardFooter>

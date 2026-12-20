@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, GitHub, Twitter, Discord } from "lucide-react";
+import { ArrowRight, Github, Twitter, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +60,7 @@ export function CTA() {
               >
                 <Button size="xl" className="group" asChild>
                   <a href="https://github.com/Getsuga01/showcase-3d-products">
-                    <GitHub className="h-5 w-5 mr-2" />
+                    <Github className="h-5 w-5 mr-2" />
                     <span>View on GitHub</span>
                     <ArrowRight className="h-5 w-5 ml-2 transition-transform group-hover:translate-x-1" />
                   </a>
@@ -77,13 +77,13 @@ export function CTA() {
                 className="flex items-center justify-center gap-6 text-muted-foreground/50"
               >
                 <a href="#" className="flex items-center gap-1.5 hover:text-primary transition-colors" aria-label="GitHub">
-                  <GitHub className="h-5 w-5" />
+                  <Github className="h-5 w-5" />
                 </a>
                 <a href="#" className="flex items-center gap-1.5 hover:text-primary transition-colors" aria-label="Twitter">
                   <Twitter className="h-5 w-5" />
                 </a>
-                <a href="#" className="flex items-center gap-1.5 hover:text-primary transition-colors" aria-label="Discord">
-                  <Discord className="h-5 w-5" />
+                <a href="#" className="flex items-center gap-1.5 hover:text-primary transition-colors" aria-label="Community">
+                  <MessageCircle className="h-5 w-5" />
                 </a>
               </motion.div>
             </div>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, Cube, Zap, Globe } from "lucide-react";
+import { ArrowRight, Sparkles, Box, Zap, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +71,7 @@ export function Hero() {
             transition={{ delay: 0.6, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-wrap items-center justify-center gap-8 text-body-sm text-muted-foreground/70"
           >
-            <FeatureBadge icon={Cube} label="WebGL / Three.js" />
+            <FeatureBadge icon={Box} label="WebGL / Three.js" />
             <FeatureBadge icon={Zap} label="60fps Performance" />
             <FeatureBadge icon={Globe} label="Works Everywhere" />
             <FeatureBadge icon={Sparkles} label="AR Ready" />
