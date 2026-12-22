@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
+import { useRef } from "react";
 import {
   Box,
   Zap,
@@ -14,6 +15,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useStaggerReveal, useRevealOnMount } from "@/lib/gsap";
 
 const features = [
   {
@@ -67,31 +69,47 @@ const features = [
 ];
 
 export function Features() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLHeadingElement>(null);
+
+  const { refs: cardRefs } = useStaggerReveal(features.length, {
+    duration: 0.5,
+    stagger: 0.06,
+    ease: "back.out(1.4)",
+    y: 16,
+    opacity: 0,
+    useScrollTrigger: true,
+    container: gridRef,
+  });
+
+  useRevealOnMount(headerRef, {
+    duration: 0.6,
+    delay: 0.1,
+    ease: "back.out(1.4)",
+    y: 20,
+    opacity: 0,
+  });
+
   return (
     <section id="features" className="section">
       <div className="container-custom">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center mb-16"
-        >
+        <div ref={headerRef} className="text-center mb-16">
           <h2 className="text-display-md font-display font-bold mb-4">Built for Production</h2>
           <p className="text-body-lg text-muted-foreground max-w-2xl mx-auto">
             Every feature designed for real-world scale — from indie creators to enterprise teams.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {features.map((feature, index) => (
             <motion.article
+              ref={(el) => {
+                cardRefs.current[index] = el as HTMLElement | null;
+              }}
               key={feature.title}
-              initial={{ opacity: 0, y: 30 }}
+              className="group opacity-0"
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
-              transition={{ delay: index * 0.08, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="group"
             >
               <FeatureCard feature={feature} />
             </motion.article>

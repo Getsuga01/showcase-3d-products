@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
+import { useRef } from "react";
 import { ProductCard } from "./product-card";
 import { ProductViewer3D } from "./product/ProductViewer3D";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useStaggerReveal, useRevealOnMount } from "@/lib/gsap";
 
 const sampleProducts = [
   {
@@ -108,34 +110,51 @@ export function ProductGrid() {
     );
   }
 
+  const gridRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLHeadingElement>(null);
+
+  const { refs: cardRefs, reveal: revealCards } = useStaggerReveal(sampleProducts.length, {
+    duration: 0.5,
+    stagger: 0.06,
+    ease: "back.out(1.4)",
+    y: 16,
+    opacity: 0,
+    useScrollTrigger: true,
+    container: gridRef,
+  });
+
+  useRevealOnMount(headerRef, {
+    duration: 0.6,
+    delay: 0.1,
+    ease: "back.out(1.4)",
+    y: 20,
+    opacity: 0,
+  });
+
   return (
     <section id="products" className="section bg-surface/30">
       <div className="container-custom">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center mb-16"
-        >
+        <div ref={headerRef} className="text-center mb-16">
           <h2 className="text-display-md font-display font-bold mb-4">Featured Products</h2>
           <p className="text-body-lg text-muted-foreground max-w-2xl mx-auto">
             Each product features a fully interactive 3D model with real-time material switching,
             lighting controls, and AR preview capabilities.
           </p>
-        </motion.div>
+        </div>
 
         <div
+          ref={gridRef}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
           role="list"
           aria-label="Product showcase"
         >
           {sampleProducts.map((product, index) => (
             <motion.article
+              ref={(el) => {
+                cardRefs.current[index] = el as HTMLElement | null;
+              }}
               key={product.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="opacity-0"
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
             >
